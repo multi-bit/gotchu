@@ -27,34 +27,51 @@ def _fourcc(code: str) -> int:
     return int.from_bytes(code.encode("ascii"), "big")
 
 
-_CORE = ctypes.cdll.LoadLibrary(ctypes.util.find_library("CoreAudio"))
-_CF = ctypes.cdll.LoadLibrary(ctypes.util.find_library("CoreFoundation"))
-_CORE.AudioObjectGetPropertyDataSize.argtypes = [
-    c_uint32,
-    POINTER(AudioObjectPropertyAddress),
-    c_uint32,
-    c_void_p,
-    POINTER(c_uint32),
-]
-_CORE.AudioObjectGetPropertyData.argtypes = [
-    c_uint32,
-    POINTER(AudioObjectPropertyAddress),
-    c_uint32,
-    c_void_p,
-    POINTER(c_uint32),
-    c_void_p,
-]
-_CORE.AudioObjectSetPropertyData.argtypes = [
-    c_uint32,
-    POINTER(AudioObjectPropertyAddress),
-    c_uint32,
-    c_void_p,
-    c_uint32,
-    c_void_p,
-]
-_CF.CFStringGetCString.argtypes = [c_void_p, c_char_p, c_int32, c_uint32]
-_CF.CFStringGetCString.restype = ctypes.c_bool
-_CF.CFRelease.argtypes = [c_void_p]
+_CORE = None
+_CF = None
+
+
+def _macos_audio():
+    """Load CoreAudio only when a live Mac route is read or changed."""
+    global _CORE, _CF
+    if _CORE is not None and _CF is not None:
+        return _CORE, _CF
+    core_path = ctypes.util.find_library("CoreAudio")
+    cf_path = ctypes.util.find_library("CoreFoundation")
+    if not core_path or not cf_path:
+        raise AudioRouteError("Mac audio routing needs CoreAudio.")
+    core = ctypes.cdll.LoadLibrary(core_path)
+    cf = ctypes.cdll.LoadLibrary(cf_path)
+    core.AudioObjectGetPropertyDataSize.argtypes = [
+        c_uint32,
+        POINTER(AudioObjectPropertyAddress),
+        c_uint32,
+        c_void_p,
+        POINTER(c_uint32),
+    ]
+    core.AudioObjectGetPropertyData.argtypes = [
+        c_uint32,
+        POINTER(AudioObjectPropertyAddress),
+        c_uint32,
+        c_void_p,
+        POINTER(c_uint32),
+        c_void_p,
+    ]
+    core.AudioObjectSetPropertyData.argtypes = [
+        c_uint32,
+        POINTER(AudioObjectPropertyAddress),
+        c_uint32,
+        c_void_p,
+        c_uint32,
+        c_void_p,
+    ]
+    cf.CFStringGetCString.argtypes = [c_void_p, c_char_p, c_int32, c_uint32]
+    cf.CFStringGetCString.restype = ctypes.c_bool
+    cf.CFRelease.argtypes = [c_void_p]
+    _CORE = core
+    _CF = cf
+    return _CORE, _CF
+
 
 _SYSTEM = 1
 _DEVICES = _fourcc("dev#")
@@ -74,30 +91,32 @@ def restore_point_path() -> Path:
 
 
 def _device_ids() -> list[int]:
+    core, _cf = _macos_audio()
     addr = AudioObjectPropertyAddress(_DEVICES, _GLOBAL, 0)
     size = c_uint32(0)
-    status = _CORE.AudioObjectGetPropertyDataSize(_SYSTEM, byref(addr), 0, None, byref(size))
+    status = core.AudioObjectGetPropertyDataSize(_SYSTEM, byref(addr), 0, None, byref(size))
     if status != 0:
         raise AudioRouteError("Could not list Mac audio devices.")
     count = size.value // 4
     ids = (c_uint32 * count)()
-    status = _CORE.AudioObjectGetPropertyData(_SYSTEM, byref(addr), 0, None, byref(size), ids)
+    status = core.AudioObjectGetPropertyData(_SYSTEM, byref(addr), 0, None, byref(size), ids)
     if status != 0:
         raise AudioRouteError("Could not read Mac audio devices.")
     return list(ids)
 
 
 def device_name(device_id: int) -> str:
+    core, cf = _macos_audio()
     addr = AudioObjectPropertyAddress(_NAME, _GLOBAL, 0)
     cfstr = c_void_p()
     size = c_uint32(sizeof(cfstr))
-    status = _CORE.AudioObjectGetPropertyData(device_id, byref(addr), 0, None, byref(size), byref(cfstr))
+    status = core.AudioObjectGetPropertyData(device_id, byref(addr), 0, None, byref(size), byref(cfstr))
     if status != 0 or not cfstr.value:
         return ""
     buf = ctypes.create_string_buffer(256)
-    _CF.CFStringGetCString(cfstr, buf, 256, 0x08000100)
+    cf.CFStringGetCString(cfstr, buf, 256, 0x08000100)
     name = buf.value.decode()
-    _CF.CFRelease(cfstr)
+    cf.CFRelease(cfstr)
     return name
 
 
@@ -106,10 +125,11 @@ def device_names() -> list[str]:
 
 
 def current_default(selector: int) -> str:
+    core, _cf = _macos_audio()
     addr = AudioObjectPropertyAddress(selector, _GLOBAL, 0)
     device = c_uint32(0)
     size = c_uint32(sizeof(device))
-    status = _CORE.AudioObjectGetPropertyData(_SYSTEM, byref(addr), 0, None, byref(size), byref(device))
+    status = core.AudioObjectGetPropertyData(_SYSTEM, byref(addr), 0, None, byref(size), byref(device))
     if status != 0:
         raise AudioRouteError("Could not read the current Mac audio device.")
     return device_name(device.value)
@@ -119,9 +139,10 @@ def set_default(selector: int, name: str) -> None:
     matches = [device_id for device_id in _device_ids() if device_name(device_id) == name]
     if len(matches) != 1:
         raise AudioRouteError(f"Audio device not found: {name}")
+    core, _cf = _macos_audio()
     addr = AudioObjectPropertyAddress(selector, _GLOBAL, 0)
     device = c_uint32(matches[0])
-    status = _CORE.AudioObjectSetPropertyData(_SYSTEM, byref(addr), 0, None, sizeof(device), byref(device))
+    status = core.AudioObjectSetPropertyData(_SYSTEM, byref(addr), 0, None, sizeof(device), byref(device))
     if status != 0:
         raise AudioRouteError(f"Could not select audio device: {name}")
 
