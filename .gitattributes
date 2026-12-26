@@ -1,0 +1,16 @@
+* text=auto eol=lf
+
+*.py text
+*.md text
+*.yml text
+*.yaml text
+*.swift text
+*.sh text eol=lf
+*.plist text
+*.json text
+
+*.ttf binary
+*.icns binary
+*.png binary
+*.wav binary
+*.aiff binary

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>Gotchu</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.gotchu.receptionist</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Gotchu</string>
+	<key>CFBundleDisplayName</key>
+	<string>Gotchu</string>
+	<key>CFBundleIconFile</key>
+	<string>Gotchu</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Gotchu needs the microphone so a WhatsApp call can hear the receptionist.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>WhatsApp may request camera access. Voice calls use the microphone only.</string>
+	<key>GotchuProjectRoot</key>
+	<string>PROJECT_ROOT</string>
+</dict>
+</plist>

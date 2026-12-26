@@ -1,0 +1,40 @@
+# Secrets and local env
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Build artifacts
+dist/
+*.app
+
+# Recordings and local data
+recordings/*
+!recordings/.gitkeep
+*.wav
+*.aiff
+*.sqlite
+*.sqlite-journal
+
+# Editor
+.idea/
+.vscode/
+*.swp
+*~

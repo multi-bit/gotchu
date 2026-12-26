@@ -1,0 +1,5 @@
+# Active inbound sales profile. Business facts live in the knowledge file.
+business_name: NextGen Fitness Studio
+knowledge_file: config/business.md
+role: inbound_sales
+greeting: Hi, I'm the AI assistant for NextGen Fitness Studio. Are you calling about joining the gym?
