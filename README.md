@@ -11,9 +11,13 @@ The same engine also holds a live WhatsApp Web voice call.
 [![Gemini Live](https://img.shields.io/badge/voice-Gemini%20Live-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Status](https://img.shields.io/badge/status-working%20prototype-orange.svg)](docs/VALIDATION.md)
-[![Tests](https://img.shields.io/badge/unit%20tests-49%20passing-brightgreen.svg)](#tests)
+[![Tests](https://img.shields.io/badge/unit%20tests-54%20passing-brightgreen.svg)](#tests)
 
 > Working prototype. Live calls were tested with informed, consenting participants. This is a desk receptionist for one call at a time.
+
+The Gotchu Mac app is the desk shell around the same engine.
+
+![Gotchu Mac app Setup screen](docs/gotchu-mac-app.png)
 
 ## Why this exists
 
@@ -151,7 +155,7 @@ scripts/build_mac_app.sh
 open "dist/Gotchu.app"
 ```
 
-The app keeps business facts, AI settings, and call history in `~/Library/Application Support/Gotchu/`. The API key stays in that folder and is never printed. Turn the receptionist on only after Setup confirms that callers will be told this is an AI test. WhatsApp stays in the visible browser on the WhatsApp screen. Accept an incoming WhatsApp call there. Stop restores the Mac speakers and microphone.
+The app keeps business facts, AI settings, and call history in `~/Library/Application Support/Gotchu/`. The API key stays in that folder and is never printed. Turn the receptionist on only after Setup confirms that callers will be told this is an AI test. On the Phone path, the Mac app answers and hangs up through Accessibility. WhatsApp stays in the visible browser on the WhatsApp screen. Accept an incoming WhatsApp call there. Stop restores the Mac speakers and microphone that were in use before the call.
 
 ## Common commands
 
@@ -197,7 +201,7 @@ source .venv/bin/activate
 python -m unittest discover -s tests -v
 ```
 
-Current suite: 49 tests covering device rejection, metering, PCM conversion, Gemini message framing, greeting cache, consent gates, call-button classification, WhatsApp call-state text, and the local store.
+Current suite: 54 tests covering device rejection, metering, PCM conversion, Gemini message framing, greeting cache, consent gates, call-button classification, WhatsApp call-state text, audio restore selection, and the local store.
 
 Hardware acceptance is separate. See [docs/VALIDATION.md](docs/VALIDATION.md).
 
@@ -205,7 +209,8 @@ Hardware acceptance is separate. See [docs/VALIDATION.md](docs/VALIDATION.md).
 
 - One call at a time
 - Manual answer and hang-up remain the fallback
-- Auto-answer and hang-up are test-only, need Accessibility permission, and stay behind explicit flags
+- CLI auto-answer and hang-up are test-only, need Accessibility permission, and stay behind explicit flags
+- The Mac app turns Phone auto-answer and hang-up on while the receptionist is on
 - Bulk dialling, cold-call lists, and unattended outreach are out of scope
 - Recording and persistent transcripts stay off by default
 - WhatsApp answer and hang-up stay manual in the browser

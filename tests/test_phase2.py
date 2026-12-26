@@ -6,6 +6,7 @@ import base64
 import io
 import unittest
 from contextlib import redirect_stdout
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -239,10 +240,28 @@ class SessionGateTests(unittest.TestCase):
         self.assertIn("NextGen Fitness Studio", settings.instructions)
         self.assertIn("inbound AI sales agent", settings.instructions)
         self.assertIn("convert interested inbound callers", settings.instructions)
-        self.assertIn("yearly costs 4500 rupees less", settings.instructions)
+        self.assertIn("the yearly plan costs 4500 rupees less", settings.instructions)
+        self.assertIn("quote only the plans and prices written in the verified business knowledge", settings.instructions)
+        self.assertNotIn("monthly is 1000 rupees, yearly is 7500 rupees", settings.instructions)
         self.assertIn("If they clearly say they are not interested, stop selling", settings.instructions)
         self.assertIn("Do not invent prices", settings.instructions)
         self.assertIn("Are you calling about joining the gym?", settings.greeting)
+
+    def test_instructions_follow_the_knowledge_file_prices(self) -> None:
+        from app.knowledge import AgentProfile, build_receptionist_instructions
+
+        profile = AgentProfile(
+            business_name="Harbour Yoga",
+            knowledge_file=Path("config/business.md"),
+            greeting="Hi, I'm the AI assistant for Harbour Yoga.",
+            knowledge_text="# Harbour Yoga\n\nDrop-in class: 400 rupees.\n",
+            role="inbound_sales",
+        )
+        instructions = build_receptionist_instructions(profile)
+        self.assertIn("Drop-in class: 400 rupees.", instructions)
+        self.assertNotIn("1000 rupees", instructions)
+        self.assertNotIn("7500 rupees", instructions)
+        self.assertNotIn("NextGen Fitness Studio", instructions)
 
 
 if __name__ == "__main__":

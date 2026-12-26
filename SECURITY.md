@@ -22,7 +22,7 @@ Do not use this repository for spam, impersonation, covert recording, or unatten
 
 ## Reporting a vulnerability
 
-Open a private report if GitHub private vulnerability reporting is enabled. Otherwise email the maintainer and include:
+Open a private report if GitHub private vulnerability reporting is enabled. Otherwise email the.multibit@gmail.com and include:
 
 - Affected command or screen
 - Steps to reproduce

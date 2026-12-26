@@ -39,10 +39,12 @@ import sounddevice as sd
 
 INPUT_DEVICE_NAME = "BlackHole 2ch"
 OUTPUT_DEVICE_NAME = "BlackHole 16ch"
-FORBIDDEN_FALLBACKS = (
-    "MacBook Pro Microphone",
-    "MacBook Pro Speakers",
-    "iPhone Microphone",
+FORBIDDEN_FALLBACK_TOKENS = (
+    "microphone",
+    "speakers",
+    "iphone",
+    "airpods",
+    "headset",
 )
 DEFAULT_PHRASE = (
     "Hello. This is a local audio test from the Mac. "
@@ -161,8 +163,13 @@ def find_unique_device(
     if need_output and device.max_output_channels < 1:
         raise ProbeError(f"{device.name} has no output channels.")
     lowered = device.name.lower()
-    for forbidden in FORBIDDEN_FALLBACKS:
-        if forbidden.lower() in lowered and name.lower() not in lowered:
+    requested = name.lower()
+    if "blackhole" in requested and "blackhole" not in lowered:
+        raise ProbeError(
+            f"Refusing to use {device.name!r} as a stand-in for {name!r}."
+        )
+    for token in FORBIDDEN_FALLBACK_TOKENS:
+        if token in lowered and token not in requested and "blackhole" not in lowered:
             raise ProbeError(
                 f"Refusing to use {device.name!r} as a stand-in for {name!r}."
             )
@@ -666,7 +673,7 @@ def speak(args: argparse.Namespace) -> int:
         print("The Mac speakers may stay silent. That is expected while BlackHole is selected.")
         print("Queued audio is not proof the remote caller heard it.")
         if args.monitor:
-            print("Local monitor requested: also playing the phrase on MacBook Pro Speakers.")
+            print("Local monitor requested: also playing the phrase on the Mac speakers.")
 
         def callback(outdata, frames, time_info, status):  # noqa: ANN001
             player.callback_fill(outdata, status, stats)
@@ -722,9 +729,34 @@ def speak(args: argparse.Namespace) -> int:
     return 0
 
 
+def find_monitor_speakers(devices: Sequence[dict]) -> DeviceRef:
+    catalog = list(devices)
+    names = [str(info["name"]) for info in catalog]
+    speakers = [
+        name
+        for name in names
+        if "speaker" in name.lower() and "blackhole" not in name.lower()
+    ]
+    if len(speakers) == 1:
+        return find_unique_device(catalog, speakers[0], need_output=True)
+    preferred = [
+        name
+        for name in speakers
+        if any(token in name.lower() for token in ("macbook", "imac", "mac mini", "mac studio", "mac pro"))
+    ]
+    if len(preferred) == 1:
+        return find_unique_device(catalog, preferred[0], need_output=True)
+    if speakers:
+        raise ProbeError(
+            "More than one speaker device is available for --monitor: "
+            + ", ".join(speakers)
+        )
+    raise ProbeError("No Mac speaker device was found for --monitor.")
+
+
 def _start_monitor(audio: np.ndarray, sample_rate: int) -> sd.OutputStream:
     devices = list_devices()
-    speakers = find_unique_device(devices, "MacBook Pro Speakers", need_output=True)
+    speakers = find_monitor_speakers(devices)
     position = {"i": 0}
 
     def callback(outdata, frames, time_info, status):  # noqa: ANN001

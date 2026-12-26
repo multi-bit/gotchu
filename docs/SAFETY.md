@@ -16,17 +16,20 @@ Gotchu speaks on a real phone line. Treat every live call as a consented test.
 | Cloud session | Off until `--caller-informed` |
 | Recording | Off |
 | Transcripts | Off |
-| Auto-answer | Off |
-| Auto hang-up | Off |
+| CLI auto-answer | Off |
+| CLI auto hang-up | Off |
+| Mac app Phone auto-answer | On while the receptionist is on |
 | WhatsApp click / dial | Never automated |
 
 ## Call control
 
-Manual answer and hang-up always work. Test-only auto-answer needs:
+Manual answer and hang-up always work. CLI auto-answer needs:
 
 - `--standby`
 - a visible Phone call
 - Accessibility / Device Control permission
+
+The Mac app uses the same Accessibility path for Phone calls after Setup is complete.
 
 If UI control is unreliable, stay manual.
 

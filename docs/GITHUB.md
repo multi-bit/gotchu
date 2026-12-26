@@ -35,7 +35,7 @@ india
 
 ## Social preview
 
-Use the Gotchu app icon or a still of the Mac app Home screen. Keep the image free of phone numbers, API keys, and caller names.
+Use `docs/gotchu-mac-app.png` if it is present, or the Gotchu app icon. Keep the image free of phone numbers, API keys, and caller names.
 
 ## First release notes
 

@@ -2,6 +2,23 @@
 
 All notable prototype milestones are listed here. Dates are from live validation on the development Mac.
 
+## 0.1.1 — 27 Dec 2026
+
+Public-repo cleanup. No new call path.
+
+### Changed
+
+- Removed the 11.8 MB design HTML export so the repo is no longer mostly HTML
+- Receptionist instructions quote prices only from the business knowledge file
+- Stop restores the Mac devices saved before the call, with a built-in speaker and microphone fallback
+- Accessibility messages name Terminal, Python, or Gotchu instead of a development tool
+- README and safety notes say the Mac app answers Phone calls while the receptionist is on
+- Original brief is marked historical
+
+### Tests
+
+- 54 unit tests. They still never place a phone call.
+
 ## 0.1.0 — 26 Dec 2026
 
 Working desk prototype named Gotchu.
@@ -17,7 +34,7 @@ Working desk prototype named Gotchu.
 - WhatsApp Web inbound and outbound voice path
 - Verified business knowledge file and inbound sales persona
 - Gotchu SwiftUI Mac app for setup, business facts, AI settings, and call history
-- 49 unit tests that never place a phone call
+- 49 unit tests that never place a phone call (54 after the 27 Dec cleanup)
 
 ### Validated
 

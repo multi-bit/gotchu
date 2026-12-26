@@ -21,7 +21,7 @@ These checks did **not** place a phone call.
 
 macOS note: independent input and output streams on the **same** BlackHole device fail with Core Audio error `-10863`. Same-device loopback therefore uses one duplex stream. The live call path uses different devices for capture and playback.
 
-Current suite: `python -m unittest discover -s tests -v` — 49 tests. These tests never place a phone call.
+Current suite: `python -m unittest discover -s tests -v` — 54 tests. These tests never place a phone call.
 
 ## Hardware / call checks
 

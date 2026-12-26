@@ -101,5 +101,5 @@ Complete Setup in the app before turning the receptionist on.
 
 **System Settings → Sound**
 
-- Output: MacBook speakers
-- Input: MacBook microphone
+- Output: the speakers you were using before the call
+- Input: the microphone you were using before the call

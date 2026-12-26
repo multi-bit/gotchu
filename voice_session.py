@@ -214,7 +214,7 @@ def inspect_call_control() -> int:
     print(f"  active       : {state.active}")
     if not state.accessibility:
         print(
-            "WAITING: enable Grok Build in System Settings → Privacy & Security → "
+            "WAITING: enable Terminal, Python, or Gotchu in System Settings → Privacy & Security → "
             "Device Control and Data Access before auto-answer or hang-up."
         )
         return 2
@@ -799,7 +799,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if (args.auto_answer or args.auto_hangup) and not snapshot().accessibility:
         print(
-            "Auto-answer/hang-up needs Device Control and Data Access. Enable Grok Build in "
+            "Auto-answer/hang-up needs Device Control and Data Access. Enable Terminal, Python, or Gotchu in "
             "System Settings → Privacy & Security → Device Control and Data Access."
         )
         return 1

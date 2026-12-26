@@ -2,7 +2,7 @@
 
 Public project page: [README.md](README.md). This file is the original implementation brief.
 
-> Cursor handoff: This document is the project brief and implementation plan. Read it fully before changing code. Continue from the current prototype; do not assume hardware compatibility has already been proven.
+> Historical brief. The current prototype is Gotchu. Live cellular audio, Gemini Live, WhatsApp Web, and the Mac app were validated after this brief was written. Use [README.md](README.md) and [docs/VALIDATION.md](docs/VALIDATION.md) for current status. Do not treat the status table below as the present state of the repo.
 
 ## 1. Project goal
 
@@ -35,8 +35,9 @@ Longer term, the same conversation engine should support a Raspberry Pi + Androi
 | Language | Python 3 |
 | Audio I/O | sounddevice (PortAudio) + NumPy |
 | Development tool | Cursor |
-| Current stage | Mac setup completed; two-way audio probe prepared; physical-call test not confirmed |
-| AI integration | Not implemented or tested yet |
+| Current stage at brief time | Mac setup completed; two-way audio probe prepared; physical-call test not confirmed |
+| AI integration at brief time | Not implemented or tested yet |
+| Current stage now | See README.md and docs/VALIDATION.md. Live cellular and WhatsApp calls were later confirmed. |
 
 The existing Python file is `audio_bridge.py`. It has CLI modes `devices`, `listen`, `speak` and `duplex`. Its syntax and simulated stream logic have been tested, but the macOS speech conversion and actual cellular-call audio path require testing on this Mac. Keep the script as a diagnostic utility.
 

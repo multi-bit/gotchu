@@ -68,7 +68,7 @@ WhatsApp Web uses the same BlackHole pair. Chrome microphone must be BlackHole 1
 
 ## Knowledge and persona
 
-`config/agent.yaml` names the business and greeting. `config/business.md` is the only fact source. Unknown fields stay unknown.
+`config/agent.yaml` names the business and greeting. `config/business.md` is the only fact source. The system prompt does not hardcode plan prices. Unknown fields stay unknown.
 
 ## Mac app data
 

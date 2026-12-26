@@ -388,8 +388,8 @@ def require_accessibility() -> None:
     if not accessibility_enabled():
         raise CallControlError(
             "Device control permission is off. On this Mac open System Settings → "
-            "Privacy & Security → Device Control and Data Access, enable Grok Build "
-            "and node, then retry. Manual answer still works."
+            "Privacy & Security → Device Control and Data Access, enable Terminal, "
+            "Python, or Gotchu, then retry. Manual answer still works."
         )
 
 

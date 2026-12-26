@@ -1,15 +1,18 @@
-"""Switch macOS default audio devices for a call, then restore the Mac devices."""
+"""Switch macOS default audio devices for a call, then restore the previous Mac devices."""
 
 from __future__ import annotations
 
 import ctypes
 import ctypes.util
+import json
 from ctypes import POINTER, Structure, byref, c_char_p, c_int32, c_uint32, c_void_p, sizeof
+from pathlib import Path
+
+from app.store import data_dir
 
 CALL_OUTPUT = "BlackHole 2ch"
 CALL_INPUT = "BlackHole 16ch"
-RESTORE_OUTPUT = "MacBook Pro Speakers"
-RESTORE_INPUT = "MacBook Pro Microphone"
+RESTORE_FILE = "audio-restore.json"
 
 
 class AudioRouteError(RuntimeError):
@@ -60,6 +63,14 @@ _GLOBAL = _fourcc("glob")
 _DEFAULT_OUTPUT = _fourcc("dOut")
 _DEFAULT_INPUT = _fourcc("dIn ")
 _DEFAULT_SYSTEM_OUTPUT = _fourcc("sOut")
+
+
+def is_call_device(name: str) -> bool:
+    return "blackhole" in name.lower()
+
+
+def restore_point_path() -> Path:
+    return data_dir() / RESTORE_FILE
 
 
 def _device_ids() -> list[int]:
@@ -115,7 +126,115 @@ def set_default(selector: int, name: str) -> None:
         raise AudioRouteError(f"Could not select audio device: {name}")
 
 
+def current_route() -> dict[str, str]:
+    return {
+        "output": current_default(_DEFAULT_OUTPUT),
+        "input": current_default(_DEFAULT_INPUT),
+        "system_output": current_default(_DEFAULT_SYSTEM_OUTPUT),
+    }
+
+
+def pick_named_device(names: list[str], wanted: str) -> str | None:
+    if wanted and wanted in names and not is_call_device(wanted):
+        return wanted
+    return None
+
+
+def pick_fallback_output(names: list[str]) -> str:
+    speakers = [
+        name
+        for name in names
+        if "speaker" in name.lower() and not is_call_device(name)
+    ]
+    if len(speakers) == 1:
+        return speakers[0]
+    preferred = [
+        name
+        for name in speakers
+        if any(token in name.lower() for token in ("macbook", "imac", "mac mini", "mac studio", "mac pro"))
+    ]
+    if len(preferred) == 1:
+        return preferred[0]
+    hardware = [
+        name
+        for name in names
+        if name
+        and not is_call_device(name)
+        and "microphone" not in name.lower()
+        and "iphone" not in name.lower()
+    ]
+    if hardware:
+        return hardware[0]
+    raise AudioRouteError("No Mac speaker device was found to restore.")
+
+
+def pick_fallback_input(names: list[str]) -> str:
+    microphones = [
+        name
+        for name in names
+        if "microphone" in name.lower()
+        and "iphone" not in name.lower()
+        and not is_call_device(name)
+    ]
+    if len(microphones) == 1:
+        return microphones[0]
+    preferred = [
+        name
+        for name in microphones
+        if any(token in name.lower() for token in ("macbook", "imac", "mac mini", "mac studio", "mac pro"))
+    ]
+    if len(preferred) == 1:
+        return preferred[0]
+    if microphones:
+        return microphones[0]
+    raise AudioRouteError("No Mac microphone device was found to restore.")
+
+
+def choose_restore_route(saved: dict[str, str] | None, names: list[str]) -> dict[str, str]:
+    saved = saved or {}
+    output = pick_named_device(names, saved.get("output", "")) or pick_fallback_output(names)
+    system_output = pick_named_device(names, saved.get("system_output", "")) or output
+    microphone = pick_named_device(names, saved.get("input", "")) or pick_fallback_input(names)
+    return {
+        "output": output,
+        "input": microphone,
+        "system_output": system_output,
+    }
+
+
+def load_restore_point() -> dict[str, str] | None:
+    path = restore_point_path()
+    if not path.is_file():
+        return None
+    try:
+        loaded = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(loaded, dict):
+        return None
+    return {
+        "output": str(loaded.get("output") or ""),
+        "input": str(loaded.get("input") or ""),
+        "system_output": str(loaded.get("system_output") or ""),
+    }
+
+
+def save_restore_point(route: dict[str, str] | None = None) -> dict[str, str]:
+    current = route or current_route()
+    if all(is_call_device(current.get(key, "")) for key in ("output", "input", "system_output")):
+        existing = load_restore_point()
+        if existing:
+            return existing
+        return current
+    folder = data_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    path = restore_point_path()
+    path.write_text(json.dumps(current, indent=2) + "\n", encoding="utf-8")
+    return current
+
+
 def route_for_call() -> dict[str, str]:
+    save_restore_point()
     set_default(_DEFAULT_OUTPUT, CALL_OUTPUT)
     set_default(_DEFAULT_SYSTEM_OUTPUT, CALL_OUTPUT)
     set_default(_DEFAULT_INPUT, CALL_INPUT)
@@ -123,18 +242,11 @@ def route_for_call() -> dict[str, str]:
 
 
 def restore_mac_audio() -> dict[str, str]:
-    set_default(_DEFAULT_OUTPUT, RESTORE_OUTPUT)
-    set_default(_DEFAULT_SYSTEM_OUTPUT, RESTORE_OUTPUT)
-    set_default(_DEFAULT_INPUT, RESTORE_INPUT)
+    chosen = choose_restore_route(load_restore_point(), device_names())
+    set_default(_DEFAULT_OUTPUT, chosen["output"])
+    set_default(_DEFAULT_SYSTEM_OUTPUT, chosen["system_output"])
+    set_default(_DEFAULT_INPUT, chosen["input"])
     return current_route()
-
-
-def current_route() -> dict[str, str]:
-    return {
-        "output": current_default(_DEFAULT_OUTPUT),
-        "input": current_default(_DEFAULT_INPUT),
-        "system_output": current_default(_DEFAULT_SYSTEM_OUTPUT),
-    }
 
 
 def blackhole_ready() -> bool:
